@@ -1,0 +1,28 @@
+name: Suggest a tool
+description: A free tool that would save people time in their day-to-day work.
+labels: [idea]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What job is painful today?
+      description: Who does it, how often, and how they do it now (pen and paper, Excel, a paid app…).
+    validations: { required: true }
+  - type: textarea
+    id: tool
+    attributes:
+      label: What would the tool do?
+      description: Inputs, what it gives back, and anything it must get right (local rules, languages, print formats).
+    validations: { required: true }
+  - type: input
+    id: who
+    attributes:
+      label: Who would use it?
+      placeholder: Salon owners, HR staff, students, delivery riders…
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Can you help?
+      options:
+        - label: I can build it or help build it
+        - label: I can test it or check the rules and numbers

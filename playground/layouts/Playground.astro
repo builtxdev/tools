@@ -1,0 +1,23 @@
+---
+import '../styles/playground.css';
+interface Props { title: string }
+const { title } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>{title} · BuiltX tools playground</title>
+</head>
+<body class="bg-[#f4f8ff]">
+  <header class="border-b border-line bg-white">
+    <div class="mx-auto flex max-w-[1180px] items-center justify-between px-5 py-3 text-[14px]">
+      <a href="/" class="font-semibold tracking-[-0.03em]">Built<span class="text-brand">X</span> tools <span class="font-mono text-[11px] font-normal text-muted">playground</span></a>
+      <a href="https://builtx.dev/tools" class="text-muted hover:text-ink">builtx.dev/tools ↗</a>
+    </div>
+  </header>
+  <main class="mx-auto max-w-[1180px] px-5 py-10"><slot /></main>
+</body>
+</html>

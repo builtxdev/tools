@@ -1,0 +1,16 @@
+name: Something isn't working
+description: A bug in one of the tools.
+labels: [bug]
+body:
+  - type: input
+    id: tool
+    attributes:
+      label: Tool
+      placeholder: https://builtx.dev/tools/whatsapp-order-link
+    validations: { required: true }
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Steps to reproduce, what you expected, and your phone or browser.
+    validations: { required: true }

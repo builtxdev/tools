@@ -1,0 +1,69 @@
+/* Playground styles. The tokens match builtx.dev so tools look the same here and there. */
+@import "tailwindcss";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+@source "../../src";
+
+@theme {
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, monospace;
+  --font-ui: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --color-ink: #0c0a09;
+  --color-ink-warm: #171415;
+  --color-onyx: #0e0c0d;
+  --color-carbon: #10100f;
+  --color-panel: #1d1d1d;
+  --color-graphite: #343434;
+  --color-slate: #57534d;
+  --color-muted: #6f7076;
+  --color-ash: #8b8588;
+  --color-bone: #f5f2f0;
+  --color-cloud: #f9f9f9;
+  --color-mist: #f5f5f4;
+  --color-line: #e5e5e5;
+  --color-line-soft: #efefef;
+
+  /* BuiltX prism: #60A5FA → #2563EB → #1D4ED8 */
+  --color-primary: #1a5eff;
+  --color-brand: #2563eb;
+  --color-brand-sky: #60a5fa;
+  --color-brand-deep: #1d4ed8;
+  --color-brand-vivid: #356dff;
+  --color-brand-ink: #02020d;
+
+  --container-frame: 90rem;
+  --spacing-gutter: 4.5rem;
+
+  --radius-card: 0.5rem;
+  --radius-panel: 0.9375rem;
+  --radius-media: 1.5rem;
+  --radius-pill: 9999px;
+
+  --text-body: 0.9375rem;
+  --text-body--line-height: 1.53;
+  --text-eyebrow: 0.703125rem;
+  --text-eyebrow--letter-spacing: 0.0604em;
+  --text-h2: 2.8125rem;
+  --text-h2--line-height: 1.11;
+  --text-h2--letter-spacing: -0.044em;
+  --text-h4: 2.25rem;
+  --text-h4--line-height: 1.11;
+  --text-h4--letter-spacing: -0.028em;
+  --text-lead: 1.25rem;
+  --text-lead--line-height: 1.15;
+  --text-lead--letter-spacing: -0.03em;
+  --text-display: 5.3125rem;
+  --text-display--line-height: 1;
+  --text-display--letter-spacing: -0.02em;
+  --text-step: 0.625rem;
+  --text-step--letter-spacing: 0.1em;
+  --text-tag: 0.75rem;
+  --text-tag--letter-spacing: 0.042em;
+
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  body { @apply bg-white font-sans text-ink antialiased; letter-spacing: -0.01em; }
+}

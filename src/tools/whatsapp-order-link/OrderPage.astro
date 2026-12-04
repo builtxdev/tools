@@ -1,0 +1,118 @@
+---
+// The page a shop's customers see (builtx.dev/order#…). The shop's details are in the URL hash,
+// which browsers never send to a server. Everything is rendered as plain text.
+const input = 'h-11 w-full rounded-[8px] bg-white px-3 text-[15px] ring-1 ring-line placeholder:text-ash focus:outline-none focus:ring-2 focus:ring-[#25d366]';
+---
+<div data-order class="mx-auto w-full max-w-[560px]">
+  <div data-loading class="py-20 text-center text-[14px] text-muted">Loading order page…</div>
+
+  <div data-invalid hidden class="rounded-[14px] bg-white p-8 text-center ring-1 ring-line-soft">
+    <h1 class="text-[24px] font-medium tracking-[-0.03em]">This order link is incomplete</h1>
+    <p class="mt-2 text-[14.5px] text-slate">The link may have been cut off when it was copied. Ask the shop to send it again, or scan their QR code.</p>
+    <a href="/tools/whatsapp-order-link" class="mt-6 inline-flex h-11 items-center rounded-[6px] bg-ink px-5 text-[14px] font-medium text-white hover:bg-graphite">Make your own order link</a>
+  </div>
+
+  <form data-sheet hidden class="overflow-hidden rounded-[16px] bg-white shadow-[0_1px_2px_rgba(16,24,40,0.06),0_10px_30px_-10px_rgba(16,24,40,0.18)] ring-1 ring-line-soft">
+    <header class="bg-[#075e54] px-6 pb-6 pt-7 text-white">
+      <p class="font-mono text-[11px] uppercase tracking-[0.12em] text-white/70">Order on WhatsApp</p>
+      <h1 data-shop class="mt-1.5 text-[28px] font-medium leading-[1.1] tracking-[-0.03em]"></h1>
+      <p data-note hidden class="mt-2 text-[14px] leading-[21px] text-white/85"></p>
+    </header>
+    <ul data-list class="divide-y divide-line-soft"></ul>
+    <template data-row>
+      <li class="flex items-center gap-4 px-6 py-4">
+        <div class="min-w-0 flex-1">
+          <p data-name class="text-[15.5px] font-medium tracking-[-0.01em]"></p>
+          <p data-price class="mt-0.5 text-[13.5px] text-muted"></p>
+        </div>
+        <div class="flex shrink-0 items-center gap-1 rounded-[10px] bg-mist p-1">
+          <button type="button" data-minus class="grid size-9 place-items-center rounded-[8px] text-[20px] leading-none hover:bg-white disabled:opacity-30" aria-label="Fewer">−</button>
+          <output data-qty class="w-7 text-center text-[15px] font-medium tabular-nums">0</output>
+          <button type="button" data-plus class="grid size-9 place-items-center rounded-[8px] text-[20px] leading-none hover:bg-white" aria-label="More">+</button>
+        </div>
+      </li>
+    </template>
+    <div class="space-y-3 border-t border-line-soft bg-cloud px-6 py-5">
+      <label class="block"><span class="text-[13px] font-medium">Your name</span><input name="name" autocomplete="name" class:list={[input, 'mt-1.5']} maxlength="60" /></label>
+      <label data-address-wrap class="block"><span class="text-[13px] font-medium">Delivery address</span><textarea name="address" autocomplete="street-address" rows="2" maxlength="200" class="mt-1.5 w-full rounded-[8px] bg-white px-3 py-2.5 text-[15px] ring-1 ring-line focus:outline-none focus:ring-2 focus:ring-[#25d366]"></textarea></label>
+      <label class="block"><span class="text-[13px] font-medium">Note <span class="font-normal text-muted">(optional)</span></span><input name="note" class:list={[input, 'mt-1.5']} maxlength="160" placeholder="Less spicy, deliver after 6pm…" /></label>
+    </div>
+    <div class="sticky bottom-0 flex items-center gap-4 border-t border-line-soft bg-white px-6 py-4">
+      <div class="min-w-0 flex-1">
+        <p class="text-[12px] text-muted">Total</p>
+        <p data-total class="text-[20px] font-medium tabular-nums tracking-[-0.02em]">–</p>
+      </div>
+      <button type="submit" data-send disabled class="inline-flex h-12 items-center gap-2 rounded-[10px] bg-[#25d366] px-5 text-[15px] font-semibold text-[#073b20] transition-colors hover:bg-[#1ebe5a] disabled:opacity-40">
+        <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 20.5l1.3-4A8.5 8.5 0 1 1 8 19.3l-4.5 1.2z" /></svg>
+        Send order
+      </button>
+    </div>
+  </form>
+
+  <p data-foot hidden class="mt-5 px-2 text-center text-[12px] leading-[18px] text-muted">
+    Made with BuiltX's free <a href="/tools/whatsapp-order-link" class="underline underline-offset-2 hover:text-ink">WhatsApp order link</a> tool. Your order goes straight to the shop on WhatsApp. BuiltX doesn't see or store it, and isn't part of this shop.
+  </p>
+</div>
+
+<script>
+  import { decodeCatalog, orderMessage, orderTotal, waLink } from './logic';
+  import { num } from '../../lib/format';
+
+  const root = document.querySelector<HTMLElement>('[data-order]')!;
+  const $ = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+
+  async function init() {
+    const cat = await decodeCatalog(location.hash);
+    $('[data-loading]').hidden = true;
+    if (!cat) { $('[data-invalid]').hidden = false; return; }
+
+    document.title = `Order from ${cat.n}`;
+    $('[data-shop]').textContent = cat.n;
+    if (cat.m) { $('[data-note]').textContent = cat.m; $('[data-note]').hidden = false; }
+    if (!cat.a) $('[data-address-wrap]').remove();
+
+    const qty = cat.i.map(() => 0);
+    const tpl = $<HTMLTemplateElement>('[data-row]');
+    const list = $('[data-list]');
+    if (!cat.i.length) {
+      const li = document.createElement('li');
+      li.className = 'px-6 py-5 text-[14px] text-slate';
+      li.textContent = 'Tell the shop what you would like in the note below.';
+      list.append(li);
+    }
+    cat.i.forEach(([name, price], k) => {
+      const row = tpl.content.firstElementChild!.cloneNode(true) as HTMLLIElement;
+      row.querySelector('[data-name]')!.textContent = name;
+      row.querySelector('[data-price]')!.textContent = price > 0 ? `${cat.c} ${num(price)}` : 'Price on request';
+      const out = row.querySelector('output')!;
+      const minus = row.querySelector<HTMLButtonElement>('[data-minus]')!;
+      const set = (n: number) => { qty[k] = Math.max(0, Math.min(99, n)); out.textContent = String(qty[k]); minus.disabled = qty[k] === 0; refresh(); };
+      minus.disabled = true;
+      minus.addEventListener('click', () => set(qty[k] - 1));
+      row.querySelector('[data-plus]')!.addEventListener('click', () => set(qty[k] + 1));
+      list.append(row);
+    });
+
+    const form = $<HTMLFormElement>('[data-sheet]');
+    const field = (n: string) => (form.elements.namedItem(n) as HTMLInputElement | null)?.value ?? '';
+    function refresh() {
+      const total = orderTotal(cat!, qty);
+      const any = qty.some((q) => q > 0);
+      $('[data-total]').textContent = total > 0 ? `${cat!.c} ${num(total)}` : any ? 'Price on request' : '–';
+      $<HTMLButtonElement>('[data-send]').disabled = cat!.i.length > 0 ? !any : !field('note').trim();
+    }
+    form.addEventListener('input', refresh);
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const text = cat!.i.length
+        ? orderMessage(cat!, qty, { name: field('name'), address: field('address'), note: field('note') })
+        : [`Hi ${cat!.n}!`, field('note'), field('name') && `Name: ${field('name')}`, field('address') && `Delivery address: ${field('address')}`].filter(Boolean).join('\n');
+      location.href = waLink(cat!.p, text);
+    });
+    refresh();
+    form.hidden = false;
+    $('[data-foot]').hidden = false;
+  }
+  init();
+  window.addEventListener('hashchange', () => location.reload());
+</script>

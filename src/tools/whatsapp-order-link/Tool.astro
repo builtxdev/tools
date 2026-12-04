@@ -1,0 +1,369 @@
+---
+// WhatsApp order link + order page + QR poster. Everything runs in the browser.
+const field = 'h-11 rounded-[8px] bg-white px-3 text-[15px] ring-1 ring-line placeholder:text-ash focus:outline-none focus:ring-2 focus:ring-primary';
+const input = 'h-11 w-full rounded-[8px] bg-white px-3 text-[15px] ring-1 ring-line placeholder:text-ash focus:outline-none focus:ring-2 focus:ring-primary';
+const label = 'block text-[13px] font-medium text-ink';
+const btn = 'inline-flex h-10 items-center justify-center gap-2 rounded-[6px] px-4 text-[13.5px] font-medium transition-colors disabled:pointer-events-none disabled:opacity-40';
+---
+<div data-wa class="grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
+  <!-- Inputs -->
+  <form data-form class="rounded-[14px] bg-white p-5 shadow-[0_1px_2px_rgba(16,24,40,0.06),0_4px_14px_-4px_rgba(16,24,40,0.12)] ring-1 ring-line-soft sm:p-6" autocomplete="off" novalidate>
+    <h2 class="text-[18px] font-medium tracking-[-0.02em]">1. Your business</h2>
+    <div class="mt-4 grid gap-4 sm:grid-cols-2">
+      <label class="block"><span class={label}>Business name</span>
+        <input name="name" class:list={[input, 'mt-1.5']} maxlength="60" placeholder="Amma's Kitchen" required />
+      </label>
+      <label class="block"><span class={label}>WhatsApp number</span>
+        <input name="phone" class:list={[input, 'mt-1.5']} inputmode="tel" placeholder="077 123 4567" required aria-describedby="wa-phone-msg" />
+        <span id="wa-phone-msg" data-phone-msg class="mt-1 block min-h-[18px] text-[12px] text-muted">Sri Lankan numbers work as 07X… or +94…</span>
+      </label>
+    </div>
+
+    <div class="mt-5 flex items-end justify-between gap-3">
+      <h2 class="text-[18px] font-medium tracking-[-0.02em]">2. What you sell <span class="text-[13px] font-normal text-muted">(optional)</span></h2>
+      <label class="flex items-center gap-2 text-[12.5px] text-muted">Currency
+        <input name="currency" class="h-8 w-16 rounded-[6px] bg-white px-2 text-center text-[13px] ring-1 ring-line focus:outline-none focus:ring-2 focus:ring-primary" maxlength="5" value="LKR" />
+      </label>
+    </div>
+    <p class="mt-1 text-[13px] text-muted">Add items to give customers an order page with your prices. Leave the price empty for "price on request".</p>
+    <ul data-items class="mt-3 space-y-2"></ul>
+    <template data-item-tpl>
+      <li class="flex items-center gap-2">
+        <input data-item-name aria-label="Item name" class:list={[field, 'min-w-0 flex-1']} maxlength="60" placeholder="Chicken kottu" />
+        <input data-item-price aria-label="Price" class:list={[field, 'w-24 shrink-0 text-right sm:w-28']} inputmode="decimal" placeholder="Price" />
+        <button type="button" data-item-remove class="grid size-11 shrink-0 place-items-center rounded-[8px] text-muted ring-1 ring-line hover:bg-mist hover:text-ink" aria-label="Remove item">
+          <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+      </li>
+    </template>
+    <button type="button" data-add class="mt-3 inline-flex h-10 items-center gap-2 rounded-[6px] px-3 text-[13.5px] font-medium text-primary ring-1 ring-primary/40 hover:bg-primary/5">
+      <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14" /></svg> Add item
+    </button>
+
+    <h2 class="mt-6 text-[18px] font-medium tracking-[-0.02em]">3. Extras</h2>
+    <label class="mt-3 block"><span class={label}>Note for customers <span class="font-normal text-muted">(delivery area, hours, payment)</span></span>
+      <textarea name="note" rows="2" maxlength="160" class="mt-1.5 w-full rounded-[8px] bg-white px-3 py-2.5 text-[15px] ring-1 ring-line placeholder:text-ash focus:outline-none focus:ring-2 focus:ring-primary" placeholder="Delivery in Colombo 3–7. Order before 5pm for same-day."></textarea>
+    </label>
+    <label class="mt-3 flex items-center gap-2.5 text-[14px]">
+      <input type="checkbox" name="address" class="size-4 accent-[#1a5eff]" checked /> Ask customers for a delivery address
+    </label>
+    <label class="mt-4 block"><span class={label}>Message for the plain chat link</span>
+      <input name="greeting" class:list={[input, 'mt-1.5']} maxlength="200" value="Hi! I'd like to place an order." />
+    </label>
+    <div class="mt-5 flex items-center justify-between border-t border-line-soft pt-4 text-[12.5px] text-muted">
+      <span>Saved on this device only.</span>
+      <button type="button" data-reset class="font-medium text-ink underline-offset-2 hover:underline">Start over</button>
+    </div>
+  </form>
+
+  <!-- Output -->
+  <section aria-live="polite" class="rounded-[14px] bg-[linear-gradient(160deg,#e3edff,#a9c6ff)] p-[6px] lg:sticky lg:top-28">
+    <div class="rounded-[10px] bg-white p-5 sm:p-6">
+      <div class="flex items-center justify-between gap-3">
+        <h2 class="text-[18px] font-medium tracking-[-0.02em]">Your link</h2>
+        <div role="tablist" aria-label="Link type" class="inline-flex rounded-[8px] bg-mist p-1 text-[12.5px] font-medium">
+          <button type="button" role="tab" data-mode="order" class="rounded-[6px] px-3 py-1.5 aria-selected:bg-white aria-selected:shadow-sm disabled:opacity-40">Order page</button>
+          <button type="button" role="tab" data-mode="chat" class="rounded-[6px] px-3 py-1.5 aria-selected:bg-white aria-selected:shadow-sm">Chat link</button>
+        </div>
+      </div>
+
+      <div data-empty class="mt-5 grid place-items-center rounded-[10px] border border-dashed border-line px-6 py-14 text-center">
+        <svg viewBox="0 0 24 24" class="size-8 text-ash" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 20.5l1.3-4A8.5 8.5 0 1 1 8 19.3l-4.5 1.2z" /></svg>
+        <p class="mt-3 max-w-[260px] text-[14px] text-muted">Enter your business name and WhatsApp number to get your link and QR code.</p>
+      </div>
+
+      <div data-result hidden>
+        <p data-mode-help class="mt-2 text-[13px] text-muted"></p>
+        <div class="mt-3 flex items-center gap-2 rounded-[8px] bg-mist p-1.5 pl-3">
+          <output data-link class="min-w-0 flex-1 truncate font-mono text-[12.5px]"></output>
+          <button type="button" data-copy class:list={[btn, 'h-9 bg-ink px-3 text-white hover:bg-graphite']}>Copy</button>
+        </div>
+        <div class="mt-2 flex flex-wrap gap-2">
+          <a data-open target="_blank" rel="noopener" class:list={[btn, 'h-9 px-3 ring-1 ring-line hover:bg-mist']}>Test it ↗</a>
+          <button type="button" data-share hidden class:list={[btn, 'h-9 px-3 ring-1 ring-line hover:bg-mist']}>Share…</button>
+        </div>
+
+        <div class="mt-5 grid gap-5 sm:grid-cols-[minmax(0,180px)_minmax(0,1fr)] sm:items-start">
+          <div>
+            <div data-qr class="aspect-square w-full max-w-[180px] rounded-[10px] bg-white p-2 ring-1 ring-line"></div>
+            <div class="mt-2 flex gap-2 text-[12.5px]">
+              <button type="button" data-dl-qr="png" class="font-medium text-primary hover:underline">QR as PNG</button>
+              <span class="text-line">|</span>
+              <button type="button" data-dl-qr="svg" class="font-medium text-primary hover:underline">SVG</button>
+            </div>
+          </div>
+          <div>
+            <img data-poster alt="Preview of your printable WhatsApp order poster" class="w-full max-w-[220px] rounded-[6px] shadow-[0_10px_24px_-12px_rgba(13,40,120,0.5)] ring-1 ring-line" />
+            <div class="mt-3 flex flex-wrap gap-2">
+              <button type="button" data-dl-poster class:list={[btn, 'h-9 bg-primary px-3 text-white hover:bg-brand-deep']}>Download poster</button>
+              <button type="button" data-print class:list={[btn, 'h-9 px-3 ring-1 ring-line hover:bg-mist']}>Print</button>
+            </div>
+            <p class="mt-2 text-[12px] text-muted">A4 poster for your counter, door or delivery bags.</p>
+          </div>
+        </div>
+        <p data-dense hidden class="mt-4 rounded-[8px] bg-[#fff7e6] px-3 py-2 text-[12.5px] text-[#8a5a00]">Your QR code is getting detailed. It still works, but fewer items or shorter names make it easier to scan from a distance.</p>
+      </div>
+    </div>
+  </section>
+
+  <div data-print-area class="hidden"><img data-print-img alt="" /></div>
+</div>
+
+<style is:global>
+  @media print {
+    @page { size: A4 portrait; margin: 0; }
+    body.bx-printing * { visibility: hidden !important; }
+    body.bx-printing [data-print-area], body.bx-printing [data-print-area] * { visibility: visible !important; }
+    body.bx-printing [data-print-area] { display: block !important; position: fixed; inset: 0; }
+    body.bx-printing [data-print-img] { width: 100%; height: 100%; object-fit: contain; }
+  }
+</style>
+
+<script>
+  import { normalizePhone, waLink, encodeCatalog, LIMITS, type Catalog } from './logic';
+  import { makeQr, qrSvg, drawQr, type Qr } from '../../lib/qr';
+  import { parseAmount } from '../../lib/format';
+
+  const KEY = 'bx:whatsapp-order-link';
+  const root = document.querySelector<HTMLElement>('[data-wa]')!;
+  const form = root.querySelector<HTMLFormElement>('[data-form]')!;
+  const $ = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+  const itemsEl = $('[data-items]');
+  const tpl = $<HTMLTemplateElement>('[data-item-tpl]');
+  const field = (n: string) => form.elements.namedItem(n) as HTMLInputElement;
+
+  type Saved = { name: string; phone: string; currency: string; note: string; address: boolean; greeting: string; items: [string, string][]; mode: 'order' | 'chat' };
+  let mode: Saved['mode'] = 'order';
+  let current: { url: string; qr: Qr; title: string; phone: string; note: string } | null = null;
+
+  function addItem(name = '', price = '') {
+    if (itemsEl.children.length >= LIMITS.items) return;
+    const li = tpl.content.firstElementChild!.cloneNode(true) as HTMLLIElement;
+    li.querySelector<HTMLInputElement>('[data-item-name]')!.value = name;
+    li.querySelector<HTMLInputElement>('[data-item-price]')!.value = price;
+    itemsEl.append(li);
+    $<HTMLButtonElement>('[data-add]').disabled = itemsEl.children.length >= LIMITS.items;
+  }
+
+  function read(): Saved {
+    const items = [...itemsEl.children].map((li) => [
+      li.querySelector<HTMLInputElement>('[data-item-name]')!.value,
+      li.querySelector<HTMLInputElement>('[data-item-price]')!.value,
+    ] as [string, string]);
+    return {
+      name: field('name').value, phone: field('phone').value, currency: field('currency').value, note: field('note').value,
+      address: field('address').checked, greeting: field('greeting').value, items, mode,
+    };
+  }
+
+  function restore() {
+    let s: Partial<Saved> = {};
+    try { s = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch {}
+    field('name').value = s.name ?? '';
+    field('phone').value = s.phone ?? '';
+    field('currency').value = s.currency || 'LKR';
+    field('note').value = s.note ?? '';
+    field('address').checked = s.address ?? true;
+    if (s.greeting) field('greeting').value = s.greeting;
+    itemsEl.replaceChildren();
+    (s.items?.length ? s.items : [['', ''], ['', '']]).forEach(([n, p]) => addItem(n, p));
+    mode = s.mode ?? 'order';
+  }
+
+  const setText = (sel: string, text: string) => ($(sel).textContent = text);
+
+  let seq = 0;
+  async function update() {
+    const s = read();
+    try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {}
+    const phone = normalizePhone(s.phone);
+    const msg = $('[data-phone-msg]');
+    if (s.phone.trim() && !phone.ok) { msg.textContent = phone.error; msg.className = 'mt-1 block min-h-[18px] text-[12px] text-[#c2410c]'; }
+    else { msg.textContent = phone.ok ? `Customers will message ${phone.pretty}` : 'Sri Lankan numbers work as 07X… or +94…'; msg.className = 'mt-1 block min-h-[18px] text-[12px] text-muted'; }
+
+    // Rows with a name become items; a typed price that isn't a number is flagged.
+    const items: [string, number][] = [];
+    [...itemsEl.children].forEach((li, k) => {
+      const [n, p] = s.items[k];
+      const priceEl = li.querySelector<HTMLInputElement>('[data-item-price]')!;
+      const price = p.trim() ? parseAmount(p) : 0;
+      priceEl.classList.toggle('ring-[#c2410c]', Number.isNaN(price));
+      if (n.trim() && !Number.isNaN(price) && price <= LIMITS.price) items.push([n.trim(), price]);
+    });
+
+    const orderTab = $<HTMLButtonElement>('[data-mode="order"]');
+    orderTab.disabled = items.length === 0;
+    const effective = items.length ? mode : 'chat';
+    root.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.mode === effective)));
+
+    const ready = phone.ok && s.name.trim().length > 0;
+    $('[data-empty]').hidden = ready;
+    $('[data-result]').hidden = !ready;
+    if (!ready || !phone.ok) { current = null; return; }
+
+    const my = ++seq;
+    let url: string;
+    if (effective === 'order') {
+      const cat: Catalog = { n: s.name.trim(), p: phone.digits, c: s.currency.trim() || 'LKR', i: items };
+      if (s.note.trim()) cat.m = s.note.trim();
+      if (s.address) cat.a = 1;
+      url = `${location.origin}/order#${await encodeCatalog(cat)}`;
+      setText('[data-mode-help]', 'Customers see your items and prices, choose quantities and send the order to your WhatsApp.');
+    } else {
+      url = waLink(phone.digits, s.greeting.trim() || undefined);
+      setText('[data-mode-help]', items.length ? 'Opens a chat with your greeting typed in. No price list.' : 'Opens a chat with your greeting typed in. Add items above to get an order page instead.');
+    }
+    if (my !== seq) return; // a newer update finished first
+
+    // Long order links use the lighter error correction so the code stays easy to scan.
+    const qr = makeQr(url, url.length > 120 ? 'L' : 'M');
+    current = { url, qr, title: s.name.trim(), phone: phone.pretty, note: s.note.trim() };
+    setText('[data-link]', url);
+    $<HTMLAnchorElement>('[data-open]').href = url;
+    $('[data-qr]').innerHTML = qrSvg(qr);
+    $('[data-qr] svg').setAttribute('role', 'img');
+    $('[data-qr] svg').setAttribute('aria-label', 'QR code for your link');
+    $('[data-dense]').hidden = qr.version <= 15;
+    schedulePoster();
+  }
+
+  // ---- Poster (A4 at 150 dpi) ----
+  const W = 1240, H = 1754;
+  let posterTimer = 0;
+  const schedulePoster = () => { clearTimeout(posterTimer); posterTimer = window.setTimeout(renderPoster, 250); };
+
+  function wrap(ctx: CanvasRenderingContext2D, text: string, max: number): string[] {
+    const words = text.split(/\s+/);
+    const lines: string[] = [];
+    let line = '';
+    for (const w of words) {
+      const t = line ? `${line} ${w}` : w;
+      if (ctx.measureText(t).width > max && line) { lines.push(line); line = w; } else line = t;
+    }
+    if (line) lines.push(line);
+    return lines;
+  }
+
+  function fit(ctx: CanvasRenderingContext2D, text: string, weight: number, size: number, max: number) {
+    let s = size;
+    do { ctx.font = `${weight} ${s}px "Geist Variable", "Geist", system-ui, sans-serif`; s -= 4; } while (ctx.measureText(text).width > max && s > 40);
+  }
+
+  async function poster(): Promise<HTMLCanvasElement | null> {
+    if (!current) return null;
+    try { await document.fonts.load('600 80px "Geist Variable"'); } catch {}
+    const c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    const ctx = c.getContext('2d')!;
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#25d366'; ctx.fillRect(0, 0, W, 22);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+
+    ctx.fillStyle = '#0c0a09';
+    fit(ctx, current.title, 700, 104, W - 160);
+    ctx.fillText(current.title, W / 2, 210);
+
+    // "Scan to order on WhatsApp" pill
+    ctx.font = '600 46px "Geist Variable", "Geist", system-ui, sans-serif';
+    const pill = mode === 'order' && !$<HTMLButtonElement>('[data-mode="order"]').disabled ? 'Scan to order on WhatsApp' : 'Scan to chat on WhatsApp';
+    const pw = ctx.measureText(pill).width + 96;
+    ctx.fillStyle = '#25d366';
+    ctx.beginPath(); ctx.roundRect((W - pw) / 2, 268, pw, 92, 46); ctx.fill();
+    ctx.fillStyle = '#ffffff'; ctx.fillText(pill, W / 2, 330);
+
+    // QR in a soft frame
+    const q = 820, qx = (W - q) / 2, qy = 430;
+    ctx.fillStyle = '#f2f5fb';
+    ctx.beginPath(); ctx.roundRect(qx - 50, qy - 50, q + 100, q + 100, 48); ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.roundRect(qx - 20, qy - 20, q + 40, q + 40, 28); ctx.fill();
+    drawQr(ctx, current.qr, qx, qy, q);
+
+    ctx.fillStyle = '#0c0a09';
+    ctx.font = '600 64px "Geist Variable", "Geist", system-ui, sans-serif';
+    ctx.fillText(current.phone, W / 2, 1440);
+
+    if (current.note) {
+      ctx.fillStyle = '#57534d';
+      ctx.font = '500 38px "Geist Variable", "Geist", system-ui, sans-serif';
+      wrap(ctx, current.note, W - 220).slice(0, 3).forEach((l, i) => ctx.fillText(l, W / 2, 1520 + i * 52));
+    }
+    ctx.fillStyle = '#8b8588';
+    ctx.font = '500 26px "Geist Variable", "Geist", system-ui, sans-serif';
+    ctx.fillText('Free order poster from builtx.dev/tools', W / 2, H - 50);
+    return c;
+  }
+
+  let posterUrl = '';
+  async function renderPoster() {
+    const c = await poster();
+    if (!c) return;
+    const blob = await new Promise<Blob | null>((r) => c.toBlob(r, 'image/png'));
+    if (!blob) return;
+    if (posterUrl) URL.revokeObjectURL(posterUrl);
+    posterUrl = URL.createObjectURL(blob);
+    $<HTMLImageElement>('[data-poster]').src = posterUrl;
+    $<HTMLImageElement>('[data-print-img]').src = posterUrl;
+  }
+
+  const slug = () => (current?.title || 'whatsapp').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'whatsapp';
+  function download(href: string, name: string) {
+    const a = document.createElement('a');
+    a.href = href; a.download = name; document.body.append(a); a.click(); a.remove();
+  }
+
+  // ---- Events ----
+  form.addEventListener('input', update);
+  form.addEventListener('change', update);
+  $('[data-add]').addEventListener('click', () => { addItem(); itemsEl.lastElementChild?.querySelector('input')?.focus(); update(); });
+  itemsEl.addEventListener('click', (e) => {
+    const b = (e.target as Element).closest('[data-item-remove]');
+    if (!b) return;
+    b.closest('li')!.remove();
+    if (!itemsEl.children.length) addItem();
+    $<HTMLButtonElement>('[data-add]').disabled = false;
+    update();
+  });
+  root.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((b) => b.addEventListener('click', () => { mode = b.dataset.mode as Saved['mode']; update(); }));
+  $('[data-reset]').addEventListener('click', () => {
+    if (!confirm('Clear everything and start over?')) return;
+    try { localStorage.removeItem(KEY); } catch {}
+    restore(); update();
+  });
+  $('[data-copy]').addEventListener('click', async (e) => {
+    if (!current) return;
+    const b = e.currentTarget as HTMLButtonElement;
+    try { await navigator.clipboard.writeText(current.url); b.textContent = 'Copied'; } catch { b.textContent = 'Copy failed'; }
+    setTimeout(() => (b.textContent = 'Copy'), 1600);
+  });
+  const share = $<HTMLButtonElement>('[data-share]');
+  if ('share' in navigator) share.hidden = false;
+  share.addEventListener('click', () => { if (current) navigator.share({ title: current.title, url: current.url }).catch(() => {}); });
+  root.querySelectorAll<HTMLButtonElement>('[data-dl-qr]').forEach((b) => b.addEventListener('click', () => {
+    if (!current) return;
+    if (b.dataset.dlQr === 'svg') {
+      const url = URL.createObjectURL(new Blob([qrSvg(current.qr)], { type: 'image/svg+xml' }));
+      download(url, `${slug()}-qr.svg`);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      return;
+    }
+    const px = 1024, c = document.createElement('canvas');
+    c.width = c.height = px + 128;
+    const ctx = c.getContext('2d')!;
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+    drawQr(ctx, current.qr, 64, 64, px);
+    download(c.toDataURL('image/png'), `${slug()}-qr.png`);
+  }));
+  $('[data-dl-poster]').addEventListener('click', async () => { await renderPoster(); if (posterUrl) download(posterUrl, `${slug()}-order-poster.png`); });
+  $('[data-print]').addEventListener('click', async () => {
+    await renderPoster();
+    document.body.classList.add('bx-printing');
+    const img = $<HTMLImageElement>('[data-print-img]');
+    if (!img.complete) await new Promise((r) => img.addEventListener('load', r, { once: true }));
+    window.print();
+  });
+  window.addEventListener('afterprint', () => document.body.classList.remove('bx-printing'));
+
+  restore();
+  update();
+</script>

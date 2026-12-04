@@ -1,0 +1,22 @@
+name: Report a wrong rate or result
+description: A tax rate, tariff or calculation that doesn't match the official source.
+labels: [rates, bug]
+body:
+  - type: input
+    id: tool
+    attributes:
+      label: Tool
+      placeholder: https://builtx.dev/tools/salary-calculator
+    validations: { required: true }
+  - type: textarea
+    id: what
+    attributes:
+      label: What's wrong?
+      description: What you entered, what the tool showed and what you expected.
+    validations: { required: true }
+  - type: input
+    id: source
+    attributes:
+      label: Official source
+      description: A link to the IRD, CBSL, PUCSL, gazette or other official document that shows the right figure.
+    validations: { required: true }

@@ -1,0 +1,17 @@
+---
+import Playground from '../layouts/Playground.astro';
+import { tools } from '../../src/catalog';
+---
+<Playground title="All tools">
+  <h1 class="text-[32px] font-medium tracking-[-0.04em]">Tools</h1>
+  <p class="mt-1 text-slate">Pick a tool to work on. Changes reload instantly.</p>
+  <ul class="mt-6 grid gap-4 sm:grid-cols-2">
+    {tools.map((t) => (
+      <li><a href={`/${t.slug}`} class="block rounded-[14px] bg-white p-5 ring-1 ring-line-soft hover:ring-primary">
+        <p class="font-mono text-[11px] uppercase tracking-[0.12em] text-primary">{t.category}</p>
+        <p class="mt-1 text-[18px] font-medium">{t.name}</p>
+        <p class="mt-1 text-[14px] text-slate">{t.tagline}</p>
+      </a></li>
+    ))}
+  </ul>
+</Playground>

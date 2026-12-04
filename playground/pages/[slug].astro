@@ -1,0 +1,15 @@
+---
+import Playground from '../layouts/Playground.astro';
+import { tools } from '../../src/catalog';
+import { components } from '../../src/components';
+
+export const getStaticPaths = () => tools.map((t) => ({ params: { slug: t.slug }, props: { tool: t } }));
+const { tool } = Astro.props;
+const Tool = components[tool.slug as keyof typeof components];
+---
+<Playground title={tool.name}>
+  <a href="/" class="text-[13px] text-muted hover:text-ink">← All tools</a>
+  <h1 class="mt-3 text-[32px] font-medium tracking-[-0.04em]">{tool.h1}</h1>
+  <p class="mt-2 max-w-[640px] text-slate">{tool.intro}</p>
+  <div class="mt-8"><Tool /></div>
+</Playground>

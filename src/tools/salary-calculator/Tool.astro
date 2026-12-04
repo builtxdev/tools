@@ -1,0 +1,184 @@
+---
+import { taxYears } from './rates';
+const input = 'h-12 w-full rounded-[8px] bg-white pl-14 pr-3 text-[17px] tabular-nums ring-1 ring-line placeholder:text-ash focus:outline-none focus:ring-2 focus:ring-primary';
+const card = 'rounded-[14px] bg-white p-5 shadow-[0_1px_2px_rgba(16,24,40,0.06),0_4px_14px_-4px_rgba(16,24,40,0.12)] ring-1 ring-line-soft sm:p-6';
+---
+<div data-salary class="space-y-5">
+  <form data-form class={card} autocomplete="off" novalidate>
+    <div class="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-[1fr_1fr_1.1fr]">
+      <label class="block"><span class="text-[13px] font-medium">Basic salary <span class="font-normal text-muted">per month</span></span>
+        <span class="relative mt-1.5 block"><span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 font-mono text-[12px] text-muted">LKR</span>
+        <input name="basic" class={input} inputmode="decimal" placeholder="250,000" /></span>
+      </label>
+      <label class="block"><span class="text-[13px] font-medium">Fixed allowances <span class="font-normal text-muted">per month</span></span>
+        <span class="relative mt-1.5 block"><span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 font-mono text-[12px] text-muted">LKR</span>
+        <input name="allowances" class={input} inputmode="decimal" placeholder="0" /></span>
+      </label>
+      <label class="block"><span class="text-[13px] font-medium">EPF is calculated on</span>
+        <select name="epf" class="mt-1.5 h-12 w-full rounded-[8px] bg-white px-3 text-[15px] ring-1 ring-line focus:outline-none focus:ring-2 focus:ring-primary">
+          <option value="basic">Basic salary only (most common)</option>
+          <option value="all">Basic + allowances</option>
+          <option value="none">No EPF (e.g. pensionable government job)</option>
+        </select>
+      </label>
+    </div>
+    <p data-error hidden class="mt-3 text-[13px] text-[#c2410c]">Enter amounts as numbers, like 250000 or 250,000.</p>
+    <div class="mt-4 flex flex-wrap items-center justify-between gap-3 text-[12.5px] text-muted">
+      <div role="radiogroup" aria-label="Show amounts" class="inline-flex rounded-[8px] bg-mist p-1 font-medium text-ink">
+        <button type="button" data-period="month" aria-checked="true" role="radio" class="rounded-[6px] px-3 py-1.5 aria-checked:bg-white aria-checked:shadow-sm">Monthly</button>
+        <button type="button" data-period="year" aria-checked="false" role="radio" class="rounded-[6px] px-3 py-1.5 aria-checked:bg-white aria-checked:shadow-sm">Yearly</button>
+      </div>
+      <span>Nothing you type leaves this page.</span>
+    </div>
+  </form>
+
+  <div class="grid grid-cols-[minmax(0,1fr)] gap-5 md:grid-cols-2">
+    {taxYears.map((y) => (
+      <section data-year={y.id} class:list={[card, y.status === 'proposal' && 'ring-primary/30']}>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-[18px] font-medium tracking-[-0.02em]">Tax year {y.label}</h2>
+          {y.status === 'law'
+            ? <span class="rounded-pill bg-[#e7f7ee] px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#0f7a3d]">In force now</span>
+            : <span class="rounded-pill bg-primary/10 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-primary">Budget 2027 proposal</span>}
+        </div>
+        <p class="mt-1 text-[12.5px] text-muted">{y.status === 'law' ? 'Until 31 March 2027' : 'From 1 April 2027, if enacted'}</p>
+        <dl class="mt-4 space-y-2.5 text-[14.5px]">
+          <div class="flex justify-between gap-4"><dt class="text-slate">Gross pay</dt><dd data-out="gross" class="tabular-nums">–</dd></div>
+          <div class="flex justify-between gap-4"><dt class="text-slate">APIT (PAYE tax)</dt><dd data-out="apit" class="tabular-nums">–</dd></div>
+          <div class="flex justify-between gap-4"><dt class="text-slate">EPF 8%</dt><dd data-out="epfEmployee" class="tabular-nums">–</dd></div>
+          <div class="flex items-baseline justify-between gap-4 border-t border-line pt-3"><dt class="font-medium">Take-home pay</dt><dd data-out="takeHome" class="text-[26px] font-medium tabular-nums tracking-[-0.03em]">–</dd></div>
+        </dl>
+        <p class="mt-2 text-right text-[12px] text-muted"><span data-out="rate">–</span> of your pay goes to APIT</p>
+      </section>
+    ))}
+  </div>
+
+  <div data-saving class="rounded-[14px] bg-[linear-gradient(110deg,#1d4ed8,#2563eb_55%,#60a5fa)] px-6 py-5 text-white">
+    <p data-saving-text class="text-[17px] font-medium tracking-[-0.02em]">Enter your salary to see how the Budget 2027 proposal changes your take-home pay.</p>
+  </div>
+
+  <div class="grid grid-cols-[minmax(0,1fr)] gap-5 md:grid-cols-2">
+    <section class={card}>
+      <h2 class="text-[16px] font-medium tracking-[-0.02em]">What your employer pays</h2>
+      <dl class="mt-3 space-y-2 text-[14px]">
+        <div class="flex justify-between gap-4"><dt class="text-slate">Your gross pay</dt><dd data-emp="gross" class="tabular-nums">–</dd></div>
+        <div class="flex justify-between gap-4"><dt class="text-slate">Employer EPF 12%</dt><dd data-emp="epfEmployer" class="tabular-nums">–</dd></div>
+        <div class="flex justify-between gap-4"><dt class="text-slate">ETF 3%</dt><dd data-emp="etf" class="tabular-nums">–</dd></div>
+        <div class="flex justify-between gap-4 border-t border-line pt-2 font-medium"><dt>Total cost to employer</dt><dd data-emp="employerCost" class="tabular-nums">–</dd></div>
+      </dl>
+      <p class="mt-3 text-[12.5px] text-muted">Your EPF account receives 20% of your EPF wages each month: your 8% plus the employer's 12%.</p>
+    </section>
+    <section class={card}>
+      <h2 class="text-[16px] font-medium tracking-[-0.02em]">How the tax adds up</h2>
+      <div class="mt-3 inline-flex rounded-[8px] bg-mist p-1 text-[12px] font-medium" role="tablist" aria-label="Tax year">
+        {taxYears.map((y, i) => <button type="button" role="tab" data-band-year={y.id} aria-selected={String(i === 0)} class="rounded-[6px] px-2.5 py-1 aria-selected:bg-white aria-selected:shadow-sm">{y.label}</button>)}
+      </div>
+      <table class="mt-3 w-full text-[13px] tabular-nums">
+        <thead><tr class="text-left text-[11.5px] uppercase tracking-[0.06em] text-muted"><th class="py-1.5 font-medium">Monthly pay band</th><th class="py-1.5 text-right font-medium">Rate</th><th class="py-1.5 text-right font-medium">Tax</th></tr></thead>
+        <tbody data-bands></tbody>
+      </table>
+    </section>
+  </div>
+
+  <div class="flex flex-wrap items-center gap-3 text-[13px]">
+    <button type="button" data-copy-link class="inline-flex h-9 items-center rounded-[6px] px-3 font-medium ring-1 ring-line hover:bg-mist">Copy link with these numbers</button>
+    <button type="button" data-print class="inline-flex h-9 items-center rounded-[6px] px-3 font-medium ring-1 ring-line hover:bg-mist">Print</button>
+  </div>
+</div>
+
+<script>
+  import { salary, type EpfBase, type SalaryResult } from './logic';
+  import { taxYears } from './rates';
+  import { lkr, parseAmount, num } from '../../lib/format';
+
+  const root = document.querySelector<HTMLElement>('[data-salary]')!;
+  const form = root.querySelector<HTMLFormElement>('[data-form]')!;
+  const el = (n: string) => form.elements.namedItem(n) as HTMLInputElement;
+  let period: 'month' | 'year' = 'month';
+  let bandYear = taxYears[0].id;
+  let results: SalaryResult[] = [];
+
+  const amount = (v: string) => (v.trim() ? parseAmount(v) : 0);
+  const k = () => (period === 'year' ? 12 : 1);
+  const money = (n: number) => lkr(n * k());
+
+  // Restore from a shared link (#basic=…&allowances=…&epf=…). The hash never reaches a server.
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (h.get('basic')) el('basic').value = num(Number(h.get('basic')) || 0);
+  if (h.get('allowances')) el('allowances').value = num(Number(h.get('allowances')) || 0);
+  if (['basic', 'all', 'none'].includes(h.get('epf') ?? '')) el('epf').value = h.get('epf')!;
+
+  function render() {
+    const basic = amount(el('basic').value);
+    const allowances = amount(el('allowances').value);
+    const bad = Number.isNaN(basic) || Number.isNaN(allowances);
+    root.querySelector<HTMLElement>('[data-error]')!.hidden = !bad;
+    const has = !bad && basic + allowances > 0;
+    const input = { basic: bad ? 0 : basic, allowances: bad ? 0 : allowances, epfOn: el('epf').value as EpfBase };
+    results = taxYears.map((y) => salary(input, y));
+
+    taxYears.forEach((y, i) => {
+      const r = results[i];
+      const sec = root.querySelector(`[data-year="${y.id}"]`)!;
+      (['gross', 'apit', 'epfEmployee', 'takeHome'] as const).forEach((f) => (sec.querySelector(`[data-out="${f}"]`)!.textContent = has ? money(r[f]) : '–'));
+      sec.querySelector('[data-out="rate"]')!.textContent = has ? `${((r.apit / r.gross) * 100).toFixed(1)}%` : '–';
+    });
+    const [now] = results;
+    (['gross', 'epfEmployer', 'etf', 'employerCost'] as const).forEach((f) => (root.querySelector(`[data-emp="${f}"]`)!.textContent = has ? money(now[f]) : '–'));
+
+    const diff = results[1].takeHome - results[0].takeHome;
+    const text = root.querySelector('[data-saving-text]')!;
+    if (!has) text.textContent = 'Enter your salary to see how the Budget 2027 proposal changes your take-home pay.';
+    else if (diff > 0) text.textContent = `Under the Budget 2027 proposal you'd take home ${lkr(diff)} more a month from April 2027. That's ${lkr(diff * 12)} a year.`;
+    else text.textContent = 'At this salary you pay no APIT in either year, so the Budget 2027 proposal doesn’t change your take-home pay.';
+
+    renderBands(has);
+  }
+
+  function renderBands(has: boolean) {
+    const i = taxYears.findIndex((y) => y.id === bandYear);
+    const y = taxYears[i];
+    const body = root.querySelector('[data-bands]')!;
+    body.replaceChildren();
+    const row = (a: string, b: string, c: string, strong = false) => {
+      const tr = document.createElement('tr');
+      tr.className = strong ? 'border-t border-line font-medium' : 'border-t border-line-soft';
+      [a, b, c].forEach((t, j) => { const td = document.createElement('td'); td.className = `py-1.5${j ? ' text-right' : ''}`; td.textContent = t; tr.append(td); });
+      body.append(tr);
+    };
+    let floor = y.relief / 12;
+    row(`Up to ${num(Math.round(floor))}`, '0%', has ? '0' : '–');
+    const lines = results[i]?.lines ?? [];
+    y.bands.forEach(([w, rate], j) => {
+      const top = floor + w / 12;
+      const label = Number.isFinite(top) ? `${num(Math.round(floor))} – ${num(Math.round(top))}` : `Above ${num(Math.round(floor))}`;
+      const line = lines[j];
+      row(label, `${Math.round(rate * 100)}%`, has ? (line ? num(Math.round(line.tax * k())) : '0') : '–');
+      floor = top;
+    });
+    row(period === 'year' ? 'APIT for the year' : 'APIT for the month', '', has ? num(results[i].apit * k()) : '–', true);
+  }
+
+  form.addEventListener('input', render);
+  form.addEventListener('change', render);
+  form.addEventListener('submit', (e) => e.preventDefault());
+  root.querySelectorAll<HTMLButtonElement>('[data-period]').forEach((b) => b.addEventListener('click', () => {
+    period = b.dataset.period as typeof period;
+    root.querySelectorAll('[data-period]').forEach((x) => x.setAttribute('aria-checked', String(x === b)));
+    render();
+  }));
+  root.querySelectorAll<HTMLButtonElement>('[data-band-year]').forEach((b) => b.addEventListener('click', () => {
+    bandYear = b.dataset.bandYear!;
+    root.querySelectorAll('[data-band-year]').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
+    render();
+  }));
+  root.querySelector('[data-copy-link]')!.addEventListener('click', async (e) => {
+    const b = e.currentTarget as HTMLButtonElement;
+    const p = new URLSearchParams({ basic: String(amount(el('basic').value) || 0), allowances: String(amount(el('allowances').value) || 0), epf: el('epf').value });
+    const url = `${location.origin}${location.pathname}#${p}`;
+    try { await navigator.clipboard.writeText(url); b.textContent = 'Link copied'; } catch { b.textContent = 'Copy failed'; }
+    setTimeout(() => (b.textContent = 'Copy link with these numbers'), 1600);
+  });
+  root.querySelector('[data-print]')!.addEventListener('click', () => window.print());
+  render();
+</script>
